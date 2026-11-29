@@ -26,5 +26,15 @@
                 Kelola Data Kategori
             </a>
         </div>
+        <div class="col-md-4 mb-3">
+            <a class="btn btn-primary btn-block h-100" href="{{ route('jenis-cokelat.index') }}">
+                Kelola Data Jenis Cokelat
+            </a>
+        </div>
+        <div class="col-md-4 mb-3">
+            <a class="btn btn-primary btn-block h-100" href="{{ route('varian-cokelat.index') }}">
+                Kelola Data Varian Cokelat
+            </a>
+        </div>
     </div>
 @endsection

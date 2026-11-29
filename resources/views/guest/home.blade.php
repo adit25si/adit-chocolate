@@ -75,9 +75,21 @@
                     <i class="fa fa-search" aria-hidden="true"></i>
                   </button>
                 </form>
-                <a href="">
-                  <i class="fa fa-user" aria-hidden="true"></i>
-                </a>
+                @auth
+                  <span class="text-nowrap">
+                    {{ auth()->user()->name }}
+                    <small class="d-block text-center">{{ auth()->user()->role === 'admin' ? 'Admin' : 'Pelanggan' }}</small>
+                  </span>
+                  <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="btn btn-link" type="submit">Logout</button>
+                  </form>
+                @else
+                  <a href="{{ route('login') }}" aria-label="Login">
+                    <i class="fa fa-user" aria-hidden="true"></i> Login
+                  </a>
+                  <a href="{{ route('register') }}">Daftar</a>
+                @endauth
               </div>
             </div>
           </nav>
@@ -233,102 +245,7 @@
       </div>
       <div class="container">
         <div class="chocolate_container">
-          <div class="box">
-            <div class="img-box">
-              <img src="{{ asset('guest/css/images/chocolate1.png') }}" alt="">
-            </div>
-            <div class="detail-box">
-              <h6>
-                Yummy <span>chocolate</span>
-              </h6>
-              <h5>
-                $5.0
-              </h5>
-              <a href="">
-                BUY NOW
-              </a>
-            </div>
-          </div>
-          <div class="box">
-            <div class="img-box">
-              <img src="{{ asset('guest/css/images/chocolate2.png') }}" alt="">
-            </div>
-            <div class="detail-box">
-              <h6>
-                Yummy <span>chocolate</span>
-              </h6>
-              <h5>
-                $5.0
-              </h5>
-              <a href="">
-                BUY NOW
-              </a>
-            </div>
-          </div>
-          <div class="box">
-            <div class="img-box">
-              <img src="{{ asset('guest/css/images/chocolate3.png') }}" alt="">
-            </div>
-            <div class="detail-box">
-              <h6>
-                Yummy <span>chocolate</span>
-              </h6>
-              <h5>
-                $5.0
-              </h5>
-              <a href="">
-                BUY NOW
-              </a>
-            </div>
-          </div>
-          <div class="box">
-            <div class="img-box">
-              <img src="{{ asset('guest/css/images/chocolate1.png') }}" alt="">
-            </div>
-            <div class="detail-box">
-              <h6>
-                Yummy <span>chocolate</span>
-              </h6>
-              <h5>
-                $5.0
-              </h5>
-              <a href="">
-                BUY NOW
-              </a>
-            </div>
-          </div>
-          <div class="box">
-            <div class="img-box">
-              <img src="{{ asset('guest/css/images/chocolate2.png') }}" alt="">
-            </div>
-            <div class="detail-box">
-              <h6>
-                Yummy <span>chocolate</span>
-              </h6>
-              <h5>
-                $5.0
-              </h5>
-              <a href="">
-                BUY NOW
-              </a>
-            </div>
-          </div>
-          <div class="box">
-            <div class="img-box">
-              <img src="{{ asset('guest/css/images/chocolate3.png') }}" alt="">
-            </div>
-            <div class="detail-box">
-              <h6>
-                Yummy <span>chocolate</span>
-              </h6>
-              <h5>
-                $5.0
-              </h5>
-              <a href="">
-                BUY NOW
-              </a>
-            </div>
-          </div>
+          @include('guest.partials.chocolates', ['jenisCokelat' => $jenisCokelat])
         </div>
       </div>
     </section>

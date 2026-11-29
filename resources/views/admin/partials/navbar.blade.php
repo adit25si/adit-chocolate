@@ -45,6 +45,26 @@
                         <i class="far fa-list-alt"></i> Kategori
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('jenis-cokelat.*') ? 'active' : '' }}"
+                       href="{{ route('jenis-cokelat.index') }}">
+                        <i class="fas fa-list-alt"></i> Jenis Cokelat
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('varian-cokelat.*') ? 'active' : '' }}"
+                       href="{{ route('varian-cokelat.index') }}">
+                        <i class="fas fa-cubes"></i> Varian Cokelat
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
+                       href="{{ route('users.index') }}">
+                        <i class="fas fa-users"></i> Pengguna
+                    </a>
+                </li>
             </ul>
 
             <ul class="navbar-nav">
@@ -52,6 +72,20 @@
                     <a class="nav-link d-block" href="{{ route('home') }}">
                         <i class="fas fa-home"></i> Lihat Situs
                     </a>
+                </li>
+                <li class="nav-item">
+                    <span class="nav-link d-block">
+                        <strong>{{ auth()->user()->name }}</strong>
+                        <small class="d-block">{{ auth()->user()->role === 'admin' ? 'Admin' : 'Pelanggan' }}</small>
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="nav-link d-block" type="submit">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
                 </li>
             </ul>
         </div>

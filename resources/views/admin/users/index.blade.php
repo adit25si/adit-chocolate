@@ -1,34 +1,22 @@
 @extends('admin.layouts.app')
 
+@section('title', 'Pengguna')
+
 @section('content')
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Data User</h2>
-        <a href="{{ route('users.create') }}" class="btn btn-primary">
-            + Tambah User
-        </a>
-    </div>
-
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
+    <div class="container-fluid">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <h2 class="tm-block-title mb-3 mb-md-0">Data Pengguna</h2>
+            <a href="{{ route('users.create') }}" class="btn btn-primary">Tambah Pengguna</a>
         </div>
-    @endif
 
-    @if (session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    <div class="card">
-        <div class="card-body table-responsive">
-            <table class="table table-bordered table-striped">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
                 <thead>
                     <tr>
-                        <th>No</th>
+                        <th>No.</th>
                         <th>Nama</th>
                         <th>Email</th>
+                        <th>Role</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -38,34 +26,24 @@
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
-                            <td>
-                                <a href="{{ route('users.edit', $user->id) }}"
-                                   class="btn btn-warning btn-sm">
-                                    Edit
-                                </a>
-
-                                <form action="{{ route('users.destroy', $user->id) }}"
-                                      method="POST"
-                                      class="d-inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                            <td>{{ $user->role === 'admin' ? 'Admin' : 'Pelanggan' }}</td>
+                            <td class="text-nowrap">
+                                <a href="{{ route('users.show', $user) }}" class="btn btn-info btn-sm">Detail</a>
+                                <a href="{{ route('users.edit', $user) }}" class="btn btn-warning btn-sm">Edit</a>
+                                <form action="{{ route('users.destroy', $user) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        Hapus
-                                    </button>
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                 </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center">
-                                Belum ada data User.
-                            </td>
+                            <td colspan="5" class="text-center">Belum ada data pengguna.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-</div>
 @endsection

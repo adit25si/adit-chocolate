@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -10,21 +12,26 @@ use Illuminate\Validation\Rule;
 class UserController extends Controller
 {
     // Menampilkan semua User
-    public function index()
+    public function index(): View
     {
         $users = User::latest()->get();
 
         return view('admin.users.index', compact('users'));
     }
 
+    public function show(User $user): View
+    {
+        return view('admin.users.show', compact('user'));
+    }
+
     // Menampilkan form tambah User
-    public function create()
+    public function create(): View
     {
         return view('admin.users.create');
     }
 
     // Menyimpan User baru
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
@@ -42,13 +49,13 @@ class UserController extends Controller
     }
 
     // Menampilkan form edit User
-    public function edit(User $user)
+    public function edit(User $user): View
     {
         return view('admin.users.edit', compact('user'));
     }
 
     // Memperbarui data User
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): RedirectResponse
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
@@ -61,7 +68,7 @@ class UserController extends Controller
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']);
@@ -75,7 +82,7 @@ class UserController extends Controller
     }
 
     // Menghapus User
-    public function destroy(User $user)
+    public function destroy(User $user): RedirectResponse
     {
         $user->delete();
 
