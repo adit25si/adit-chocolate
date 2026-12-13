@@ -8,7 +8,9 @@ use Illuminate\Http\Request;
 
 class PelangganController extends Controller
 {
-    public function index(): View
+ 
+
+public function index(): View
     {
         return view('admin.master.index', [
             'title' => 'Data Pelanggan',

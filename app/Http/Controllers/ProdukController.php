@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Produk;
+use App\Models\User;
+use App\Notifications\StokProdukMenipis;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
+use Throwable;
 
 class ProdukController extends Controller
 {
@@ -50,11 +54,11 @@ class ProdukController extends Controller
             'deskripsi' => ['nullable', 'string'],
         ]);
 
-        Produk::create($data);
+        $produk = Produk::create($data);
 
         return redirect()
             ->route('produk.index')
-            ->with('success', 'Data produk berhasil ditambahkan.');
+            ->with('success', 'Data produk berhasil ditambahkan.'.$this->notifyAdminsIfStockIsLow($produk));
     }
 
     public function edit(string $id): View
@@ -81,7 +85,7 @@ class ProdukController extends Controller
 
         return redirect()
             ->route('produk.index')
-            ->with('success', 'Data produk berhasil diperbarui.');
+            ->with('success', 'Data produk berhasil diperbarui.'.$this->notifyAdminsIfStockIsLow($produk));
     }
 
     public function destroy(string $id): RedirectResponse
@@ -91,5 +95,31 @@ class ProdukController extends Controller
         return redirect()
             ->route('produk.index')
             ->with('success', 'Data produk berhasil dihapus.');
+    }
+
+    /**
+     * Kondisi custom: kirim email ke seluruh admin saat stok produk menipis
+     * (stok baru dibuat/berubah dan <= Produk::BATAS_STOK_MENIPIS).
+     * Mengembalikan teks tambahan untuk pesan sukses, atau string kosong.
+     */
+    private function notifyAdminsIfStockIsLow(Produk $produk): string
+    {
+        $stockJustChanged = $produk->wasRecentlyCreated || $produk->wasChanged('stok');
+
+        if (! $stockJustChanged || $produk->stok > Produk::BATAS_STOK_MENIPIS) {
+            return '';
+        }
+
+        try {
+            $admins = User::query()->where('role', 'admin')->get();
+
+            Notification::send($admins, new StokProdukMenipis($produk));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return '';
+        }
+
+        return ' Peringatan stok menipis telah dikirim ke admin.';
     }
 }

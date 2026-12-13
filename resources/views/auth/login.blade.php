@@ -31,6 +31,12 @@
         <button type="submit" class="btn auth-submit btn-block">Login</button>
     </form>
 
+    <div class="text-center text-muted my-3">atau</div>
+
+    <a href="{{ route('redirect.google') }}" class="btn btn-outline-secondary btn-block">
+        Login dengan Google
+    </a>
+
     <div class="d-flex justify-content-between flex-wrap mt-4">
         <a href="{{ route('password.request') }}">Lupa password?</a>
         <a href="{{ route('register') }}">Daftar sebagai pelanggan</a>

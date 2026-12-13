@@ -39,6 +39,12 @@
         <button type="submit" class="btn auth-submit btn-block">Daftar</button>
     </form>
 
+    <div class="text-center text-muted my-3">atau</div>
+
+    <a href="{{ route('redirect.google') }}" class="btn btn-outline-secondary btn-block">
+        Daftar dengan Google
+    </a>
+
     <p class="text-center mt-4 mb-0">
         Sudah memiliki akun? <a href="{{ route('login') }}">Login</a>
     </p>

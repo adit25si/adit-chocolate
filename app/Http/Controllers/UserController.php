@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\WelcomeUser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class UserController extends Controller
 {
@@ -41,7 +43,15 @@ class UserController extends Controller
 
         $data['password'] = Hash::make($data['password']);
 
-        User::create($data);
+        $user = User::create($data);
+
+        // Kirim email selamat datang + link reset password ke user baru.
+        // Kegagalan SMTP tidak boleh menggagalkan penyimpanan user.
+        try {
+            $user->notify(new WelcomeUser);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
         return redirect()
             ->route('users.index')
