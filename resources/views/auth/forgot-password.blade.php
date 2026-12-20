@@ -5,8 +5,7 @@
 @section('content')
     <h2 class="auth-title h3 mb-2">Lupa Password</h2>
     <p class="text-muted mb-4">
-        Masukkan email akun Anda. Jika terdaftar, instruksi reset akan dikirim melalui mailer yang dikonfigurasi.
-        Pada pengaturan lokal, periksa <code>storage/logs/laravel.log</code>.
+        Masukkan email akun Anda. Jika terdaftar, tautan untuk mengatur ulang password akan dikirim ke email tersebut.
     </p>
 
     <form method="POST" action="{{ route('password.email') }}">

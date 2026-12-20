@@ -1,7 +1,9 @@
 <?php
 namespace Tests\Feature;
 use App\Models\User;
+use App\Notifications\WelcomeUser;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -82,5 +84,43 @@ class GoogleLoginTest extends TestCase
             ->assertSessionHasErrors('email');
 
         $this->assertGuest();
+    }
+
+    public function test_new_google_user_receives_the_welcome_email(): void
+    {
+        Notification::fake();
+        $this->fakeGoogleUser();
+
+        $this->get(route('google.callback'));
+
+        Notification::assertSentTo(User::query()->firstOrFail(), WelcomeUser::class);
+    }
+
+    public function test_existing_user_logging_in_with_google_does_not_receive_a_welcome_email(): void
+    {
+        Notification::fake();
+        User::factory()->create(['email' => 'budi@example.test']);
+        $this->fakeGoogleUser();
+
+        $this->get(route('google.callback'));
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_cancelled_google_consent_returns_to_login_with_an_error(): void
+    {
+        $this->get(route('google.callback', ['error' => 'access_denied']))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_google_redirect_from_a_different_host_is_moved_to_the_app_url_host(): void
+    {
+        config(['app.url' => 'http://localhost:8000']);
+
+        $this->get('http://127.0.0.1:8000/auth/redirect-google')
+            ->assertRedirect('http://localhost:8000/auth/redirect-google');
     }
 }

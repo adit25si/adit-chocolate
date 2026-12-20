@@ -94,4 +94,15 @@ class PasswordResetTest extends TestCase
 
         $this->assertTrue(Hash::check('old-password', $user->fresh()->password));
     }
+
+    public function test_forgot_password_shows_an_error_instead_of_crashing_when_mail_cannot_be_sent(): void
+    {
+        $user = User::factory()->create(['email' => 'pelanggan@example.test']);
+        Password::shouldReceive('sendResetLink')->andThrow(new \RuntimeException('SMTP down'));
+
+        $this->from(route('password.request'))
+            ->post(route('password.email'), ['email' => $user->email])
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHasErrors('email');
+    }
 }

@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Throwable;
 
 class PasswordResetLinkController extends Controller
 {
@@ -21,7 +22,16 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        try {
+            $status = Password::sendResetLink($request->only('email'));
+        } catch (Throwable $exception) {
+            // Mis. SMTP tidak bisa dihubungi: tampilkan pesan, jangan error 500.
+            report($exception);
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Email belum bisa dikirim saat ini. Silakan coba lagi beberapa saat lagi.']);
+        }
 
         if ($status === Password::RESET_THROTTLED) {
             return back()->withErrors([
@@ -31,7 +41,7 @@ class PasswordResetLinkController extends Controller
 
         return back()->with(
             'status',
-            'Jika email terdaftar, instruksi reset password telah diproses. Dalam konfigurasi lokal, email dicatat pada log aplikasi.',
+            'Jika email terdaftar, tautan reset password telah dikirim. Silakan periksa kotak masuk (dan folder spam) Anda.',
         );
     }
 }
