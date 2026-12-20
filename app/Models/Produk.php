@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Produk extends Model
 {
@@ -17,4 +18,9 @@ class Produk extends Model
         'stok',
         'deskripsi',
     ];
+
+    public function gambar(): HasMany
+    {
+        return $this->hasMany(ProdukGambar::class, 'produk_id');
+    }
 }

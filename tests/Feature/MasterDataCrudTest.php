@@ -46,6 +46,13 @@ class MasterDataCrudTest extends TestCase
             $table->timestamps();
         });
 
+        Schema::create('produk_gambar', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('produk_id')->constrained('produk')->cascadeOnDelete();
+            $table->string('path');
+            $table->timestamps();
+        });
+
         Schema::create('kategori', function (Blueprint $table): void {
             $table->id();
             $table->string('nama_kategori');

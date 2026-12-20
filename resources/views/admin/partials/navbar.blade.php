@@ -74,10 +74,14 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <span class="nav-link d-block">
+                    <a class="nav-link d-block" href="{{ route('profile.edit') }}">
+                        @if (auth()->user()->foto_profil_url)
+                            <img src="{{ auth()->user()->foto_profil_url }}" alt="Foto profil"
+                                 class="rounded-circle mr-1" width="28" height="28" style="object-fit: cover;">
+                        @endif
                         <strong>{{ auth()->user()->name }}</strong>
                         <small class="d-block">{{ auth()->user()->role === 'admin' ? 'Admin' : 'Pelanggan' }}</small>
-                    </span>
+                    </a>
                 </li>
                 <li class="nav-item">
                     <form method="POST" action="{{ route('logout') }}">

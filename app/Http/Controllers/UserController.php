@@ -8,11 +8,14 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Throwable;
 
 class UserController extends Controller
 {
+    private const FOTO_RULES = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
+
     // Menampilkan semua User
     public function index(): View
     {
@@ -39,9 +42,16 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
+            'foto_profil' => self::FOTO_RULES,
         ]);
 
         $data['password'] = Hash::make($data['password']);
+
+        if ($request->hasFile('foto_profil')) {
+            $data['foto_profil'] = $request->file('foto_profil')->store('foto-profil', 'public');
+        } else {
+            unset($data['foto_profil']);
+        }
 
         $user = User::create($data);
 
@@ -76,6 +86,8 @@ class UserController extends Controller
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'password' => 'nullable|string|min:8|confirmed',
+            'foto_profil' => self::FOTO_RULES,
+            'hapus_foto' => 'nullable|boolean',
         ]);
 
         if (! empty($data['password'])) {
@@ -84,7 +96,20 @@ class UserController extends Controller
             unset($data['password']);
         }
 
+        $oldPhoto = $user->foto_profil;
+        unset($data['foto_profil'], $data['hapus_foto']);
+
+        if ($request->hasFile('foto_profil')) {
+            $data['foto_profil'] = $request->file('foto_profil')->store('foto-profil', 'public');
+        } elseif ($request->boolean('hapus_foto')) {
+            $data['foto_profil'] = null;
+        }
+
         $user->update($data);
+
+        if ($oldPhoto && array_key_exists('foto_profil', $data)) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
 
         return redirect()
             ->route('users.index')
@@ -94,6 +119,10 @@ class UserController extends Controller
     // Menghapus User
     public function destroy(User $user): RedirectResponse
     {
+        if ($user->foto_profil) {
+            Storage::disk('public')->delete($user->foto_profil);
+        }
+
         $user->delete();
 
         return redirect()

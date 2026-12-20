@@ -76,10 +76,13 @@
                   </button>
                 </form>
                 @auth
-                  <span class="text-nowrap">
+                  <a href="{{ route('profile.edit') }}" class="text-nowrap" title="Ubah foto profil">
+                    @if (auth()->user()->foto_profil_url)
+                      <img src="{{ auth()->user()->foto_profil_url }}" alt="Foto profil" class="rounded-circle" width="28" height="28" style="object-fit: cover;">
+                    @endif
                     {{ auth()->user()->name }}
                     <small class="d-block text-center">{{ auth()->user()->role === 'admin' ? 'Admin' : 'Pelanggan' }}</small>
-                  </span>
+                  </a>
                   <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button class="btn btn-link" type="submit">Logout</button>
@@ -246,6 +249,7 @@
       <div class="container">
         <div class="chocolate_container">
           @include('guest.partials.chocolates', ['jenisCokelat' => $jenisCokelat])
+          @include('guest.partials.produk', ['produk' => $produk])
         </div>
       </div>
     </section>

@@ -31,7 +31,17 @@
                         @foreach ($columns as $column)
                             @php($value = data_get($item, $column['name']))
                             <td>
-                                @if (($column['type'] ?? null) === 'currency' && $value !== null)
+                                @if (($column['type'] ?? null) === 'images')
+                                    @forelse ($value->take(3) as $gambar)
+                                        <img src="{{ $gambar->url }}" alt="Gambar produk" width="40" height="40"
+                                             class="rounded mr-1" style="object-fit: cover;">
+                                    @empty
+                                        -
+                                    @endforelse
+                                    @if ($value->count() > 3)
+                                        <small>+{{ $value->count() - 3 }}</small>
+                                    @endif
+                                @elseif (($column['type'] ?? null) === 'currency' && $value !== null)
                                     Rp {{ number_format((float) $value, 0, ',', '.') }}
                                 @else
                                     {{ filled($value) ? $value : '-' }}

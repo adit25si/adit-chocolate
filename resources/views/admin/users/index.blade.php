@@ -14,6 +14,7 @@
                 <thead>
                     <tr>
                         <th>No.</th>
+                        <th>Foto</th>
                         <th>Nama</th>
                         <th>Email</th>
                         <th>Role</th>
@@ -24,6 +25,14 @@
                     @forelse ($users as $user)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
+                            <td>
+                                @if ($user->foto_profil_url)
+                                    <img src="{{ $user->foto_profil_url }}" alt="Foto {{ $user->name }}"
+                                         class="rounded-circle" width="36" height="36" style="object-fit: cover;">
+                                @else
+                                    -
+                                @endif
+                            </td>
                             <td>{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->role === 'admin' ? 'Admin' : 'Pelanggan' }}</td>
@@ -39,7 +48,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center">Belum ada data pengguna.</td>
+                            <td colspan="6" class="text-center">Belum ada data pengguna.</td>
                         </tr>
                     @endforelse
                 </tbody>
