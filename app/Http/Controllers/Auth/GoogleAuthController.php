@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\WelcomeUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,13 +17,28 @@ use Throwable;
 
 class GoogleAuthController extends Controller
 {
-    public function redirectToGoogle(): SymfonyRedirectResponse
+    public function redirectToGoogle(Request $request): SymfonyRedirectResponse
     {
+        // Cookie session untuk "state" OAuth terikat ke host. Jika aplikasi dibuka lewat
+        // 127.0.0.1 padahal Redirect URI memakai localhost, callback selalu gagal dengan
+        // InvalidStateException. Arahkan dulu ke host yang sama dengan APP_URL.
+        $appUrl = rtrim((string) config('app.url'), '/');
+        $appHost = parse_url($appUrl, PHP_URL_HOST);
+
+        if ($appHost && $request->getHost() !== $appHost) {
+            return redirect()->to($appUrl.route('redirect.google', [], false));
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
     public function handleGoogleCallback(Request $request): RedirectResponse
     {
+        // Pengguna menekan "Batal"/menolak izin di halaman Google.
+        if ($request->filled('error')) {
+            return $this->failed('Login dengan Google dibatalkan.');
+        }
+
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (Throwable $exception) {
@@ -57,6 +73,15 @@ class GoogleAuthController extends Controller
 
         if (! in_array($user->role, ['admin', 'pelanggan'], true)) {
             return $this->failed('Akun ini tidak memiliki role yang diizinkan.');
+        }
+
+        if ($user->wasRecentlyCreated) {
+            // Kegagalan SMTP tidak boleh menggagalkan login.
+            try {
+                $user->notify(new WelcomeUser);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
         }
 
         Auth::login($user, true);
